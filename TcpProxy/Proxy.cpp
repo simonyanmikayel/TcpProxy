@@ -122,6 +122,28 @@ void Proxy::removeConnection(Connection* pConnection, IO_ACTION action, ERROR_SO
 	}
 }
 
+void Proxy::CloseConnection(DWORD routerId, DWORD connId)
+{
+	for (auto& r : m_Routers)
+	{
+		if (r->ID() == routerId)
+		{
+			for (auto& c : r->getConnections())
+			{
+				if (c->ID() == connId)
+				{
+					// Force close regardless of pending I/O (m_RefCount), same as Router::StopConnections.
+					// Pending overlapped operations will complete with an error and be cleaned up
+					// by removeConnection once m_RefCount drops to 0 (Close() is idempotent).
+					c->Close(IO_ACTION::PROXY_STOP, ERROR_SOURCE::PROXY, __FUNCTION__, __LINE__, 0);
+					break;
+				}
+			}
+			break;
+		}
+	}
+}
+
 void Proxy::AddRoute(const ROUTE& r)
 {
 	STDLOG("");
@@ -214,6 +236,12 @@ DWORD WINAPI Proxy::IoCompThread(LPVOID lpParameter)
 						if (pConnection->IsConnectSocket(pSocket) && pRouter->GetRote()->closeRandomly)
 						{
 						    ::PostMessage(hwndMain, WM_CLOSE_RANDOMLY, 0, 0);
+						}
+
+						if (pRouter->GetRote()->useSSL)
+						{
+							if(!pRouter->DoSslConnect(pConnection))
+								pProxy->removeConnection(pConnection, IO_ACTION::RECV, ERROR_SOURCE::SERVER, __FUNCTION__, __LINE__);
 						}
 
 						if (!pRouter->DoRecv(pConnection , &pConnection->m_AcceptSocket, pProxy->m_hIoCompPort))

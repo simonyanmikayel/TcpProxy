@@ -21,10 +21,12 @@ public:
     CEdit   m_edtLocalPort;
     CEdit   m_edtRemotePort;
     CEdit   m_edtRemoteAddr;
+    CEdit   m_sslHost;
     CButton m_closeWhenDataReceived;
     CButton m_purgeReceivedPakage;
     CButton m_sendHalfOfData;
     CButton m_closeRandomly;
+    CButton m_useSSL;
 
     ROUTE m_route;
 

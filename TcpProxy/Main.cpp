@@ -7,6 +7,40 @@
 #include "wsock.h"
 #include "MainFrame.h"
 
+SSL_CTX* ssl_ctx = nullptr;
+
+void cleanup_openssl() {
+	EVP_cleanup();
+}
+
+void create_context() {
+	const SSL_METHOD* method = SSLv23_client_method();
+	ssl_ctx = SSL_CTX_new(method);
+	if (!ssl_ctx) {
+		std::cerr << "Unable to create SSL context\n";
+		ERR_print_errors_fp(stderr);
+		Helpers::ErrMessageBox("Unable to create SSL context");
+		exit(EXIT_FAILURE);
+	}
+}
+
+void configure_context() {
+	SSL_CTX_set_verify(ssl_ctx, SSL_VERIFY_NONE, nullptr);
+	//SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, nullptr);
+	//SSL_CTX_set_verify_depth(ctx, 4);
+	//if (!SSL_CTX_load_verify_locations(ctx, "c:\\TMS\\ca_certs\\qr.pem", nullptr)) {
+	//    std::cerr << "Failed to load CA certificate\n";
+	//    ERR_print_errors_fp(stderr);
+	//    exit(EXIT_FAILURE);
+	//}
+}
+
+void initialize_openssl() {
+	SSL_load_error_strings();
+	OpenSSL_add_ssl_algorithms();
+	create_context();
+	configure_context();
+}
 
 CAppModule _Module;
 
@@ -51,6 +85,8 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPTSTR lp
 		return 1;
 	}
 
+	initialize_openssl();
+
 	// this resolves ATL window thunking problem when Microsoft Layer for Unicode (MSLU) is used
 	::DefWindowProc(NULL, 0, 0, 0L);
 
@@ -61,6 +97,9 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE /*hPrevInstance*/, LPTSTR lp
 	ATLASSERT(SUCCEEDED(hRes));
 
 	int nRet = Run(lpstrCmdLine, nCmdShow);
+
+	SSL_CTX_free(ssl_ctx);
+	cleanup_openssl();
 
 	wsock::Cleanup();
 	_Module.Term();

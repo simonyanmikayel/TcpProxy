@@ -62,7 +62,7 @@ void CLogDataView::OnSelectionChanged(LOG_NODE* pNode)
             p->isLocal ? "-> send " : "<- received ", p->cData);
         cb += _sntprintf_s(pBuf + cb, cMaxBuf - cb, cMaxBuf - cb, TEXT("(at %02d:%02d:%02d.%03d)\r\n\r\n"),
             p->time.wHour, p->time.wMinute, p->time.wSecond, p->time.wMilliseconds);
-        cb += Helpers::HexDump((BYTE*)(pBuf + cb), cMaxBuf - cb, (BYTE*)p->data(), p->cData, 16);
+        cb += Helpers::HexDump((BYTE*)(pBuf + cb), cMaxBuf - cb, (BYTE*)p->data(), p->cData, gSettings.logWidth.Get(), gSettings.logTypes.Get());
     }
     else
     {

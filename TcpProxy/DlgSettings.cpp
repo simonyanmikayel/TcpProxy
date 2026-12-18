@@ -9,6 +9,17 @@ LRESULT DlgSettings::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lPa
 {
   m_lblFont.Attach(GetDlgItem(IDC_FONT_NAME));
   m_btnFont.Attach(GetDlgItem(IDC_BTN_FONT));
+  m_cmbLogType.Attach(GetDlgItem(IDC_COMBO_LOG_TYPE));
+  m_edtLogWidth.Attach(GetDlgItem(IDC_EDITLOG_WIDTH));
+
+  LPCTSTR strLogTypes[] = { _T("Hex and Text"),  _T("Hex only"), _T("Text only") };
+  m_cmbLogType.AddString(strLogTypes[0]);
+  m_cmbLogType.AddString(strLogTypes[1]);
+  m_cmbLogType.AddString(strLogTypes[2]);
+
+  SetDlgItemInt(IDC_EDITLOG_WIDTH, gSettings.logWidth.Get(), FALSE);
+
+  m_cmbLogType.SelectString(0, strLogTypes[gSettings.logTypes.Get()]);
 
   m_FontSize = gSettings.fontSize.Get();
   strncpy_s(m_FaceName, _countof(m_FaceName), gSettings.fontName.Get(), _countof(m_FaceName) - 1);
@@ -69,6 +80,8 @@ LRESULT DlgSettings::OnCloseCmd(WORD /*wNotifyCode*/, WORD wID, HWND /*hWndCtl*/
 {
   if (wID == IDOK)
   {
+      gSettings.logWidth.Set(GetDlgItemInt(IDC_EDITLOG_WIDTH));
+      gSettings.logTypes.Set(m_cmbLogType.GetCurSel());
       gSettings.SetUIFont(m_FaceName, m_lfWeight, m_FontSize);
   }
   EndDialog(wID);

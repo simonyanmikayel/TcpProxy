@@ -27,6 +27,8 @@ public:
   void SetFontLabel();
   CStatic m_lblFont;
   CButton m_btnFont;
+  CComboBox m_cmbLogType;
+  CEdit   m_edtLogWidth;
 
   DWORD     m_FontSize;
   CHAR      m_FaceName[LF_FACESIZE];

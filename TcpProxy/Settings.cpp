@@ -91,6 +91,8 @@ static const CHAR* DEF_FONT_NAME = _T("Consolas"); //Courier New //Consolas //In
 
 CSettings::CSettings() 
 	: CRegKeyExt(STR_APP_REG_KEY)
+	, logWidth(_T("logWidth"), 16)
+	, logTypes(_T("logTypes"), 0)
 	, vertSplitterPos(_T("vertSplitterPos"), 50)
 	, routes(_T("routes"))
 	, fontSize(_T("fontSize"), DefFontSize)

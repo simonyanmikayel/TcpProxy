@@ -244,12 +244,63 @@ boolean Router::DoConnect(Connection* pConnection, HANDLE hIoCompPort)
 	return true;
 }
 
+boolean Router::DoSslConnect(Connection* pConnection)
+{
+	STDLOG("");
+	Socket& ConnectSocket = pConnection->m_ConnectSocket;
+
+	// Create SSL object and attach the socket
+	SSL* ssl = SSL_new(ssl_ctx);
+	if(!pConnection->m_pRouter->GetRote()->sslHost.empty())
+		SSL_set_tlsext_host_name(ssl, pConnection->m_pRouter->GetRote()->sslHost.c_str());
+	SSL_set_fd(ssl, (int)ConnectSocket.m_s);
+
+	if (SSL_connect(ssl) <= 0) {
+		STDLOG("SSL connection failed");
+		unsigned long err_code;
+		if (err_code = ERR_peek_last_error()) {
+			const char* err = ERR_lib_error_string(err_code);
+			std::cerr << "OpenSSL error: " << err << std::endl;
+		}
+		return false;
+	}
+
+	pConnection->setSSL(ssl);
+	return true;
+}
+
+boolean Router::DoSslRecv(Connection* pConnection, Socket* pSocket, HANDLE hIoCompPort)
+{
+	if (pConnection->sslReadThread()) {
+		STDLOG("SSL async read in progress");
+		pConnection->m_RefCount--;
+		return false;
+	}
+
+	auto sslReadTask = [](Connection* pConnection, Socket* pSocket, HANDLE hIoCompPort)
+	{
+		int bytesTransferred = SSL_read(pConnection->getSSL(), pSocket->buf, pSocket->bufSize);
+		if (bytesTransferred < 0)
+			bytesTransferred = 0;
+		if (!PostQueuedCompletionStatus(hIoCompPort, bytesTransferred, (int)IO_ACTION::RECV, pSocket->GetOverlapped(IO_ACTION::RECV))) {
+			STDLOG("Failed to post event to IOCP. Error: %d", GetLastError());
+		}
+		pConnection->sslReadThread(nullptr);
+	};
+
+	pConnection->sslReadThread(new std::thread(sslReadTask, pConnection, pSocket, hIoCompPort));
+	return true;
+}
+
 boolean Router::DoRecv(Connection* pConnection, Socket* pSocket, HANDLE hIoCompPort)
 {
 	STDLOG("Socket %d", pSocket->m_s);
+	pConnection->m_RefCount++;
+	if (pConnection->getSSL() && pConnection->IsConnectSocket(pSocket))
+		return DoSslRecv(pConnection, pSocket, hIoCompPort);
+
 	DWORD dwBytes = 0, dwFlags = 0;
 	WSABUF wsabuf = { pSocket->bufSize, pSocket->buf };
-	pConnection->m_RefCount++;
 	int Result = WSARecv(pSocket->m_s, &wsabuf, 1, &dwBytes, &dwFlags, pSocket->GetOverlapped(IO_ACTION::RECV), 0);
 
 	if (Result == SOCKET_ERROR) 
@@ -265,12 +316,29 @@ boolean Router::DoRecv(Connection* pConnection, Socket* pSocket, HANDLE hIoCompP
 	return true;
 }
 
+boolean Router::DoSslSend(Connection* pConnection, Socket* pSocket, DWORD dwNumberOfBytes, char* buf, HANDLE hIoCompPort)
+{
+	int bytesTransferred = SSL_write(pConnection->getSSL(), buf, dwNumberOfBytes);
+	if (bytesTransferred != dwNumberOfBytes) {
+		pConnection->m_RefCount--;
+		return false;
+	}
+
+	if (!PostQueuedCompletionStatus(hIoCompPort, bytesTransferred, (int)IO_ACTION::SEND, pSocket->GetOverlapped(IO_ACTION::SEND))) {
+		STDLOG("Failed to post event to IOCP. Error: %d", GetLastError());
+		return false;
+	}
+	return true;
+}
+
 boolean Router::DoSend(Connection* pConnection, Socket* pSocket, DWORD dwNumberOfBytes, char* buf, HANDLE hIoCompPort)
 {
 	STDLOG("Socket %d dwNumberOfBytes-%d buf=%p", pSocket->m_s, dwNumberOfBytes, buf);
+	pConnection->m_RefCount++;
+	if (pConnection->getSSL() && pConnection->IsConnectSocket(pSocket))
+		return DoSslSend(pConnection, pSocket, dwNumberOfBytes, buf, hIoCompPort);
 	DWORD dwBytes = 0, dwFlags = 0;
 	WSABUF wsabuf = { dwNumberOfBytes, buf };
-	pConnection->m_RefCount++;
 	int Result = WSASend(pSocket->m_s, &wsabuf, 1, &dwBytes, dwFlags, pSocket->GetOverlapped(IO_ACTION::SEND), 0);
 
 	if (Result == SOCKET_ERROR)

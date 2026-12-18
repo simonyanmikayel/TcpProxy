@@ -9,10 +9,12 @@ LRESULT DlgRoute::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
     m_edtLocalPort.Attach(GetDlgItem(IDC_EDIT_LOCAL_PORT));
     m_edtRemotePort.Attach(GetDlgItem(IDC_EDIT_REMOTE_PORT));
     m_edtRemoteAddr.Attach(GetDlgItem(IDC_EDIT_REMOTE_ADDR));
-    m_closeWhenDataReceived.Attach(GetDlgItem(IDC_CHECK_CLOSE_ON_RECEIVE));    
+    m_sslHost.Attach(GetDlgItem(IDC_EDIT_SSL_HOST));
+    m_closeWhenDataReceived.Attach(GetDlgItem(IDC_CHECK_CLOSE_ON_RECEIVE));
     m_purgeReceivedPakage.Attach(GetDlgItem(IDC_CHECK_PURGE_RECV));
     m_sendHalfOfData.Attach(GetDlgItem(IDC_CHECK_SEND_HALF));
     m_closeRandomly.Attach(GetDlgItem(IDC_CHECK_CLOSE_RANDOMLY));   
+    m_useSSL.Attach(GetDlgItem(IDC_CHECK_USE_SSL));
 
     m_edtNmae.SetWindowText(m_route.name.c_str());
     m_edtLocalPort.SetWindowText(Helpers::int2char(m_route.local_port));
@@ -22,6 +24,8 @@ LRESULT DlgRoute::OnInitDialog(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam
     m_purgeReceivedPakage.SetCheck(m_route.purgeReceivedPakage ? BST_CHECKED : BST_UNCHECKED);
     m_sendHalfOfData.SetCheck(m_route.sendHalfOfData ? BST_CHECKED : BST_UNCHECKED);
     m_closeRandomly.SetCheck(m_route.closeRandomly ? BST_CHECKED : BST_UNCHECKED);
+    m_useSSL.SetCheck(m_route.useSSL ? BST_CHECKED : BST_UNCHECKED);
+    m_sslHost.SetWindowText(m_route.sslHost.c_str());
 
     CenterWindow(GetParent());
     return TRUE;
@@ -47,10 +51,15 @@ LRESULT DlgRoute::OnCloseCmd(WORD /*wNotifyCode*/, WORD wID, HWND /*hWndCtl*/, B
         m_edtRemoteAddr.GetWindowText(remote_addr); 
         m_route.remote_addr = remote_addr;
 
+        CString sslHost;
+        m_sslHost.GetWindowText(sslHost);
+        m_route.sslHost = sslHost;        
+
         m_route.closeWhenDataReceived = m_closeWhenDataReceived.GetCheck();
         m_route.purgeReceivedPakage = m_purgeReceivedPakage.GetCheck();
         m_route.sendHalfOfData = m_sendHalfOfData.GetCheck();
         m_route.closeRandomly = m_closeRandomly.GetCheck();
+        m_route.useSSL = m_useSSL.GetCheck();
     }
     EndDialog(wID);
     return 0;

@@ -4,6 +4,7 @@
 #include "Settings.h"
 #include "LogTreeView.h"
 #include "DlgProgress.h"
+#include "Proxy.h"
 
 enum STATE_IMAGE { STATE_IMAGE_COLAPSED, STATE_IMAGE_EXPANDED, STATE_IMAGE_CHECKED, STATE_IMAGE_UNCHECKE };
 static const int min_colWidth = 16;
@@ -271,6 +272,10 @@ LRESULT CLogTreeView::OnRButtonDown(UINT uMsg, WPARAM wParam, LPARAM lParam, BOO
 
 		disable = (!pNode->isConn());
 		Helpers::AddMenu(hMenu, cMenu, ID_TREE_SAVE_EXCHANGE, _T("Save Exchange"), disable);
+		if (pNode->isConn())
+		{
+			Helpers::AddMenu(hMenu, cMenu, ID_TREE_CLOSE_CONNECTION, _T("Close Connection"), false);
+		}
 
 		UINT nRet = TrackPopupMenu(hMenu, TPM_RETURNCMD | TPM_TOPALIGN | TPM_LEFTALIGN, pt.x, pt.y, 0, m_hWnd, 0);
 		DestroyMenu(hMenu);
@@ -286,6 +291,19 @@ LRESULT CLogTreeView::OnRButtonDown(UINT uMsg, WPARAM wParam, LPARAM lParam, BOO
 		{
 			DlgProgress dlg(TASK_TYPE::SAVE_EXCHANGE, NULL, pNode->asConn());//"d:\\ul\\_temp\\1"
 			dlg.DoModal();
+		}
+		else if (nRet == ID_TREE_CLOSE_CONNECTION)
+		{
+			CONN_NODE* pConn = pNode->asConn();
+			if (pConn)
+			{
+				ROUTER_NODE* pRouterNode = pConn->parent ? pConn->parent->asRouter() : nullptr;
+				if (pRouterNode)
+				{
+					gProxy.CloseConnection(pRouterNode->id, pConn->id);
+					RedrawItems(iItem, iItem);
+				}
+			}
 		}
 
 		//stdlog("%u\n", GetTickCount());

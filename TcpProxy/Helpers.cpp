@@ -3,6 +3,7 @@
 #include "Resource.h"
 #include "comdef.h"
 #include "MainFrame.h"
+#include "Settings.h"
 
 namespace Helpers
 {
@@ -95,34 +96,48 @@ namespace Helpers
         return dst;
     }
     
-    size_t HexDump(BYTE* pBuf, size_t cBuf, const BYTE* pData, size_t cData, int cColumn)
+    size_t HexDump(BYTE* pBuf, size_t cBuf, const BYTE* pData, size_t cData, int cColumn, int type)
     {
         const char* hex = "0123456789ABCDEF";
         size_t i, j, k = 0;
 
+        cColumn = std::max(cColumn, 1);
+        if (type == (int)LogPrintType::TEXT_ONLY)
+            cColumn = 1024 * 1024;
+
         for (i = 0; i < cData; ) {
             size_t i0 = i;
-            for (j = 0; j < cColumn && i < cData && k < cBuf; j++, i++)
-            {
+            if (type != (int)LogPrintType::TEXT_ONLY) {
+                for (j = 0; j < cColumn && i < cData && k < cBuf; j++, i++)
+                {
+                    if (k < cBuf)
+                        pBuf[k++] = hex[(pData[i] >> 4) & 0x0F];
+                    if (k < cBuf)
+                        pBuf[k++] = hex[(pData[i]) & 0x0F];
+                    if (k < cBuf)
+                        pBuf[k++] = ' ';
+                }
                 if (k < cBuf)
-                    pBuf[k++] = hex[(pData[i] >> 4) & 0x0F];
-                if (k < cBuf)
-                    pBuf[k++] = hex[(pData[i]) & 0x0F];
-                if (k < cBuf)
-                    pBuf[k++] = ' ';
+                    pBuf[k++] = '\t';
             }
-            if (k < cBuf)
-                pBuf[k++] = '\t';
-            i = i0;
-            for (j = 0; j < cColumn && i < cData && k < cBuf; j++, i++)
-            {
-                if (k < cBuf)
-                    pBuf[k++] = pData[i] >= ' ' ? pData[i] : '.';
+            if (type != (int)LogPrintType::HEX_ONLY) {
+                i = i0;
+                for (j = 0; j < cColumn && i < cData && k < cBuf; j++, i++)
+                {
+                    if (k < cBuf) {
+                        if (type != (int)LogPrintType::TEXT_ONLY)
+                            pBuf[k++] = (pData[i] >= ' ') ? pData[i] : '.';
+                        else
+                            pBuf[k++] = (pData[i] >= ' ' || pData[i] == '\r' || pData[i] == '\n') ? pData[i] : '.';
+                    }
+                }
             }
-            if (k < cBuf)
-                pBuf[k++] = '\r';
-            if (k < cBuf)
-                pBuf[k++] = '\n';
+            if (type != (int)LogPrintType::TEXT_ONLY) {
+                if (k < cBuf)
+                    pBuf[k++] = '\r';
+                if (k < cBuf)
+                    pBuf[k++] = '\n';
+            }
         }
         return k;
     }

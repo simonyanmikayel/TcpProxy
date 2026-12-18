@@ -63,13 +63,17 @@ private:
 	std::string val;
 };
 
+enum class LogPrintType { HEX_AND_TEXT, HEX_ONLY, TEXT_ONLY };
+
 class CSettings : public CRegKeyExt
 {
 public:
     CSettings();
     ~CSettings();
 
-    INT_VALUE vertSplitterPos;
+	INT_VALUE logWidth;
+	INT_VALUE logTypes;
+	INT_VALUE vertSplitterPos;
     ARR_VALUE<ROUTE> routes;
 	INT_VALUE fontSize;
 	STR_VALUE fontName;

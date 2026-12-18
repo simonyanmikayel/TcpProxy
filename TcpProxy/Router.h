@@ -77,10 +77,22 @@ struct Connection
     Connection(Router* pRouter) : m_pRouter(pRouter), m_AcceptSocket(this), m_ConnectSocket(this) { 
         STDLOG(""); GetLocalTime(&initTime); 
     }
-    ~Connection() { STDLOG(""); m_AcceptSocket.CloseSocket(); m_ConnectSocket.CloseSocket(); }
+    ~Connection() { 
+        STDLOG(""); 
+        if (m_sslReadThread)
+            delete m_sslReadThread;
+        if (m_ssl)
+            SSL_free(m_ssl);
+        m_AcceptSocket.CloseSocket();
+        m_ConnectSocket.CloseSocket(); 
+    }
     void Close(IO_ACTION action, ERROR_SOURCE error_source, const char* func, int line, int dummy);
     void onConnect();
     void onRecv();
+    void setSSL(SSL* ssl) { m_ssl = ssl; }
+    SSL* getSSL() { return m_ssl; }
+    std::thread* sslReadThread() { return m_sslReadThread; }
+    void sslReadThread(std::thread* t) { m_sslReadThread = t; }
     SOCKET_TYPE SocketType(const Socket* pSocket) const { return pSocket == &m_AcceptSocket ? SOCKET_TYPE::ACCEPT : SOCKET_TYPE::CONNECT; }
     Socket* GetPear(const Socket* pSocket) { return pSocket == &m_AcceptSocket ? &m_ConnectSocket : &m_AcceptSocket; }
     boolean IsAccepSocket(const Socket* pSocket) const { return pSocket == &m_AcceptSocket; }
@@ -101,6 +113,8 @@ struct Connection
 private:
     boolean opened = false;
     boolean closed = false;
+    SSL* m_ssl = nullptr;
+    std::thread* m_sslReadThread = nullptr;
     static DWORD m_ID;
     DWORD m_id = (++m_ID);
 };
@@ -113,8 +127,11 @@ public:
     boolean StartListening(HANDLE hIoCompPort);
     boolean DoAccept(HANDLE hIoCompPort);
     boolean DoConnect(Connection* pConnection, HANDLE hIoCompPort);
+    boolean DoSslConnect(Connection* pConnection);
     boolean DoRecv(Connection* pConnection, Socket* pSocket, HANDLE hIoCompPort);
+    boolean DoSslRecv(Connection* pConnection, Socket* pSocket, HANDLE hIoCompPort);
     boolean DoSend(Connection* pConnection, Socket* pSocket, DWORD dwNumberOfBytes, char* buf, HANDLE hIoCompPort);
+    boolean DoSslSend(Connection* pConnection, Socket* pSocket, DWORD dwNumberOfBytes, char* buf, HANDLE hIoCompPort);
     DWORD ID() const { return m_id; }
     bool HasConnection(Connection* pConnection);
     void StopListening();

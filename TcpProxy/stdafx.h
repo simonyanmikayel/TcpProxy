@@ -33,6 +33,10 @@
 #include <atlcoll.h>
 #include <atlstr.h>
 #include <atltypes.h>
+#include <thread>
+
+#include <openssl/ssl.h>
+#include <openssl/err.h>
 
 #define _WTL_NO_CSTRING
 #define _WTL_NO_WTYPES
@@ -41,6 +45,7 @@
 #include <atlapp.h>
 
 extern CAppModule _Module;
+extern SSL_CTX* ssl_ctx;
 
 #include <atlwin.h>
 #include <atlcrack.h>
