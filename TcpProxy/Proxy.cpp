@@ -274,7 +274,8 @@ DWORD WINAPI Proxy::IoCompThread(LPVOID lpParameter)
 						else
 						{
 							Socket* pSendSocket = pConnection->GetPear(pSocket);
-							if (pConnection->IsConnectSocket(pSocket) && pRouter->GetRote()->sendHalfOfData && entry.dwNumberOfBytesTransferred > 1)
+							//if (pConnection->IsConnectSocket(pSocket)
+							if (pRouter->GetRote()->sendHalfOfData && entry.dwNumberOfBytesTransferred > 1)
 							{
 								entry.dwNumberOfBytesTransferred /= 2;
 								STDLOG("pSocket: %s(%d) sendHalfOfData",
