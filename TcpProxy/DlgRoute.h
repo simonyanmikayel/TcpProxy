@@ -22,7 +22,8 @@ public:
     CEdit   m_edtRemotePort;
     CEdit   m_edtRemoteAddr;
     CEdit   m_sslHost;
-    CButton m_closeWhenDataReceived;
+    CButton m_closeWhenServerDataReceived;
+    CButton m_closeWhenClientDataReceived;
     CButton m_purgeReceivedPakage;
     CButton m_sendHalfOfData;
     CButton m_closeRandomly;

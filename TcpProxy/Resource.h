@@ -44,7 +44,7 @@
 #define IDC_BTN_FONT                    1007
 #define IDC_EDIT_REMOTE_ADDR            1007
 #define IDC_EDIT_SSL_HOST               1008
-#define IDC_CHECK_CLOSE_ON_RECEIVE      1009
+#define IDC_CHECK_CLOSE_ON_SERVER_RECEIVE 1009
 #define IDC_CHECK_PURGE_RECV            1010
 #define IDC_STATIC_INFO                 1010
 #define IDC_CHECK_SEND_HALF             1011
@@ -57,6 +57,7 @@
 #define IDC_COMBO_LOG_TYPE              1014
 #define IDC_EDIT1                       1015
 #define IDC_EDITLOG_WIDTH               1015
+#define IDC_CHECK_CLOSE_ON_CLIENT_RECEIVE 1016
 #define ID_TREE_EXPAND_ALL              32771
 #define ID_TREE_COLLAPSE_ALL            32772
 #define ID_FILE_EXPORTLOG               32773
@@ -71,7 +72,7 @@
 #define _APS_NO_MFC                     1
 #define _APS_NEXT_RESOURCE_VALUE        151
 #define _APS_NEXT_COMMAND_VALUE         32777
-#define _APS_NEXT_CONTROL_VALUE         1016
+#define _APS_NEXT_CONTROL_VALUE         1017
 #define _APS_NEXT_SYMED_VALUE           110
 #endif
 #endif

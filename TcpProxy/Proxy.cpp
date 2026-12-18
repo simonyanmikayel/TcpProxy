@@ -253,9 +253,15 @@ DWORD WINAPI Proxy::IoCompThread(LPVOID lpParameter)
 					{
 						gArchive.addExchange(pSocket, pSocket->buf, entry.dwNumberOfBytesTransferred);
 						pConnection->onRecv();
-						if (pConnection->IsConnectSocket(pSocket) && pRouter->GetRote()->closeWhenDataReceived)
+						if (pConnection->IsConnectSocket(pSocket) && pRouter->GetRote()->closeWhenServerDataReceived)
 						{
-							STDLOG("pSocket: %s(%d) closeWhenDataReceived",
+							STDLOG("pSocket: %s(%d) closeWhenServerDataReceived",
+								SocketTypeNmae(pConnection->SocketType(pSocket)), pSocket->m_s);
+							pProxy->removeConnection(pConnection, IO_ACTION::PROXY_STOP, ERROR_SOURCE::PROXY, __FUNCTION__, __LINE__);
+						}
+						else if (pConnection->IsAccepSocket(pSocket) && pRouter->GetRote()->closeWhenClientDataReceived)
+						{
+							STDLOG("pSocket: %s(%d) closeWhenClientDataReceived",
 								SocketTypeNmae(pConnection->SocketType(pSocket)), pSocket->m_s);
 							pProxy->removeConnection(pConnection, IO_ACTION::PROXY_STOP, ERROR_SOURCE::PROXY, __FUNCTION__, __LINE__);
 						}

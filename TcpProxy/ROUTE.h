@@ -8,7 +8,8 @@ struct ROUTE
     u_short     remote_port = 0;
     u_short     enabled = 0;
     u_short     useSSL = 0;
-    u_short     closeWhenDataReceived = 0;
+    u_short     closeWhenServerDataReceived = 0;
+    u_short     closeWhenClientDataReceived = 0;
     u_short     purgeReceivedPakage = 0;
     u_short     sendHalfOfData = 0;
     u_short     closeRandomly = 0;
@@ -55,7 +56,8 @@ struct ROUTE
             purgeReceivedPakage == r.purgeReceivedPakage &&
             sendHalfOfData == r.sendHalfOfData &&
             closeRandomly == r.closeRandomly &&
-            closeWhenDataReceived == r.closeWhenDataReceived;
+            closeWhenServerDataReceived == r.closeWhenServerDataReceived &&
+            closeWhenClientDataReceived == r.closeWhenClientDataReceived;
     }
 
 };
