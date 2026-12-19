@@ -7,6 +7,7 @@ enum class TASK_TYPE {
     IMPORT,
     EXPORT,
     SAVE_EXCHANGE,
+    SAVE_MESSAGE,
 };
 
 class TaskThread :
@@ -14,7 +15,7 @@ class TaskThread :
 {
     friend class DlgProgress;
 public:
-    TaskThread(TASK_TYPE taskType, LPSTR lpstrFile, CONN_NODE* pConnNode = nullptr);
+    TaskThread(TASK_TYPE taskType, LPSTR lpstrFile, LOG_NODE* pConnNode = nullptr);
     ~TaskThread();
     virtual void Terminate();
     void Work(LPVOID pWorkParam);
@@ -29,12 +30,13 @@ private:
     CString m_strFileName;
     CString m_strFileNameWithoutExt;
     CString m_strFileExt;
-    CONN_NODE* m_pConnNode;
+    LOG_NODE* m_pNode;
     bool m_isOK;
     FILE* m_fp;
 
     void FileExportLog();
     void FileSaveExchange();
+    void FileSaveMessage();
     void FileImportLog();
     bool exportLog(LOG_NODE* pNode);
     bool importNode(LOG_NODE* pNode);
@@ -44,7 +46,7 @@ class DlgProgress :
     public CDialogImpl<DlgProgress>
 {
 public:
-    DlgProgress(TASK_TYPE taskType, LPSTR lpstrFile, CONN_NODE* pConnNode = nullptr);
+    DlgProgress(TASK_TYPE taskType, LPSTR lpstrFile, LOG_NODE* pConnNode = nullptr);
     ~DlgProgress();
     enum { IDD = IDD_PROGRESS };
 

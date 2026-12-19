@@ -270,11 +270,15 @@ LRESULT CLogTreeView::OnRButtonDown(UINT uMsg, WPARAM wParam, LPARAM lParam, BOO
 		disable = (!pNode->lastChild);
 		Helpers::AddMenu(hMenu, cMenu, ID_TREE_EXPAND_ALL, _T("Expand All"), disable);
 
-		disable = (!pNode->isConn());
-		Helpers::AddMenu(hMenu, cMenu, ID_TREE_SAVE_EXCHANGE, _T("Save Exchange"), disable);
 		if (pNode->isConn())
 		{
+			Helpers::AddMenu(hMenu, cMenu, ID_TREE_SAVE_EXCHANGE, _T("Save Exchange"), false);
 			Helpers::AddMenu(hMenu, cMenu, ID_TREE_CLOSE_CONNECTION, _T("Close Connection"), false);
+		}
+
+		if (pNode->isExchange())
+		{
+			Helpers::AddMenu(hMenu, cMenu, ID_TREE_SAVE_MESSAGE, _T("Save Message"), false);
 		}
 
 		UINT nRet = TrackPopupMenu(hMenu, TPM_RETURNCMD | TPM_TOPALIGN | TPM_LEFTALIGN, pt.x, pt.y, 0, m_hWnd, 0);
@@ -289,7 +293,12 @@ LRESULT CLogTreeView::OnRButtonDown(UINT uMsg, WPARAM wParam, LPARAM lParam, BOO
 		}
 		else if (nRet == ID_TREE_SAVE_EXCHANGE)
 		{
-			DlgProgress dlg(TASK_TYPE::SAVE_EXCHANGE, NULL, pNode->asConn());//"d:\\ul\\_temp\\1"
+			DlgProgress dlg(TASK_TYPE::SAVE_EXCHANGE, NULL, pNode);//"d:\\ul\\_temp\\1"
+			dlg.DoModal();
+		}
+		else if (nRet == ID_TREE_SAVE_MESSAGE)
+		{
+			DlgProgress dlg(TASK_TYPE::SAVE_MESSAGE, NULL, pNode);//"d:\\ul\\_temp\\1"
 			dlg.DoModal();
 		}
 		else if (nRet == ID_TREE_CLOSE_CONNECTION)

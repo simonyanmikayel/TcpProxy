@@ -63,7 +63,8 @@
 #define ID_FILE_EXPORTLOG               32773
 #define ID_FILE_IMPORTLOG               32774
 #define ID_TREE_SAVE_EXCHANGE           32775
-#define ID_TREE_CLOSE_CONNECTION        32776
+#define ID_TREE_SAVE_MESSAGE            32776
+#define ID_TREE_CLOSE_CONNECTION        32777
 
 // Next default values for new objects
 // 
@@ -71,7 +72,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NO_MFC                     1
 #define _APS_NEXT_RESOURCE_VALUE        151
-#define _APS_NEXT_COMMAND_VALUE         32777
+#define _APS_NEXT_COMMAND_VALUE         32778
 #define _APS_NEXT_CONTROL_VALUE         1017
 #define _APS_NEXT_SYMED_VALUE           110
 #endif

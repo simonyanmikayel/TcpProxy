@@ -8,7 +8,7 @@
 #pragma warning( push )
 #pragma warning(disable:4477) //string '%d' requires an argument of type 'int *', but variadic argument 2 has type 'char *'
 
-DlgProgress::DlgProgress(TASK_TYPE taskType, LPSTR lpstrFile, CONN_NODE* pConnNode)
+DlgProgress::DlgProgress(TASK_TYPE taskType, LPSTR lpstrFile, LOG_NODE* pConnNode)
 {
     m_taskType = taskType;
     m_pTaskThread = new TaskThread(taskType, lpstrFile, pConnNode);
@@ -86,10 +86,10 @@ void DlgProgress::End(int wID)
 }
 
 ///////////////////////////////////////////////////
-TaskThread::TaskThread(TASK_TYPE taskType, LPSTR lpstrFile, CONN_NODE* pConnNode)
+TaskThread::TaskThread(TASK_TYPE taskType, LPSTR lpstrFile, LOG_NODE* pNode)
 {
     m_taskType = taskType;
-    m_pConnNode = pConnNode;
+    m_pNode = pNode;
     m_isOK = false;
     m_fp = NULL;
     m_progress = 0;
@@ -189,6 +189,8 @@ void TaskThread::Work(LPVOID pWorkParam)
             FileExportLog();
         else if (m_taskType == TASK_TYPE::SAVE_EXCHANGE)
             FileSaveExchange();
+        else if (m_taskType == TASK_TYPE::SAVE_MESSAGE)
+            FileSaveMessage();
     }
 }
 
@@ -227,9 +229,10 @@ void TaskThread::FileExportLog()
 
 void TaskThread::FileSaveExchange()
 {
-    m_totoal = m_pConnNode->childCount;
+    CONN_NODE* pConnNode = m_pNode->asConn();
+    m_totoal = pConnNode->childCount;
     bool ss = true;
-    LOG_NODE* pChildNode = m_pConnNode->firstChild;
+    LOG_NODE* pChildNode = pConnNode->firstChild;
     enum DIR {DIR_NONE, DIR_IN, DIR_OUT} dir0 = DIR_NONE;
     int nn = 2;
     while (pChildNode && ss && IsWorking())
@@ -253,6 +256,20 @@ void TaskThread::FileSaveExchange()
     if (!ss)
     {
         Helpers::ErrMessageBox(TEXT("Failed to save exchange %d"), m_progress);
+    }
+}
+
+void TaskThread::FileSaveMessage()
+{
+    EXCHANGE_NODE* pExchangeNode = m_pNode->asExchange();
+    bool ss = false;
+    if (pExchangeNode)
+    {
+        ss = (1 == fwrite(pExchangeNode->data(), pExchangeNode->cData, 1, m_fp));
+    }
+    if (!ss)
+    {
+        Helpers::ErrMessageBox(TEXT("Failed to save message"));
     }
 }
 
