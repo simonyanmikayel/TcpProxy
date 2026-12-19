@@ -137,7 +137,14 @@ CHAR* LOG_NODE::getTreeText(int* cBuf)
 #endif
     if (nn)
     {
-        cb += _sntprintf_s(pBuf + cb, cMaxBuf - cb, cMaxBuf - cb, "%d - ", nn);
+        if (EXCHANGE_NODE* p = asExchange())
+        {
+            cb += _sntprintf_s(pBuf + cb, cMaxBuf - cb, cMaxBuf - cb, "%d/%d - ", p->cArchiveCount, nn);
+        }
+        else
+        {
+            cb += _sntprintf_s(pBuf + cb, cMaxBuf - cb, cMaxBuf - cb, "%d - ", nn);
+        }        
     }
 
     if (asRoot())

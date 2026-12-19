@@ -23,12 +23,14 @@ public:
 	LOG_NODE* importNode(DWORD size, FILE* fp, LOG_NODE* pParentNode, DWORD data_type);
 	char* Alloc(DWORD cb, bool zero = false) { return (char*)m_pTraceBuf->Alloc(cb, zero); }
 	size_t UsedMemory();
+	DWORD getExchangeCount() {return exchangeCount;}
 private:
 	PtrArray<LOG_NODE>* m_pNodes;
 	ROOT_NODE* m_rootNode;
 	MemBuf* m_pTraceBuf;
 	CRITICAL_SECTION m_cs;
 	static DWORD archiveNumber;
+	static DWORD exchangeCount;
 };
 
 extern Archive gArchive;

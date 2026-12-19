@@ -3,6 +3,7 @@
 #include "Helpers.h"
 
 DWORD Archive::archiveNumber = 0;
+DWORD Archive::exchangeCount = 0;
 Archive    gArchive;
 
 Archive::Archive()
@@ -44,6 +45,7 @@ void Archive::clearArchive()
     m_pNodes = nullptr;
     m_rootNode = nullptr;
     m_pTraceBuf->Free();
+    exchangeCount = 0;
 
     m_pNodes = new PtrArray<LOG_NODE>(m_pTraceBuf);
     m_rootNode = (ROOT_NODE*)m_pNodes->Add(sizeof(ROOT_NODE), true);
@@ -152,6 +154,7 @@ EXCHANGE_NODE* Archive::addExchange(const Socket* pSocket, char* pData, DWORD cD
     memcpy(pNode->data(), pData, cData);
     pNode->data_type = LOG_TYPE::EXCHANGE;
     pNode->isLocal = pConnection->IsAccepSocket(pSocket);
+    pNode->cArchiveCount = ++exchangeCount;
     if (pNode->isLocal) {
         pConnNode->cSendSize += cData;
         pRouterNode->cSendSize += cData;

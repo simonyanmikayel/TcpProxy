@@ -126,6 +126,7 @@ struct EXCHANGE_NODE : LOG_NODE
     SYSTEMTIME time;
     boolean isLocal;
     DWORD cData;
+    DWORD cArchiveCount;
     char* data() { return (char*)(this) + sizeof(*this); }
     DWORD size() { return sizeof(*this) + cData; }
 };
